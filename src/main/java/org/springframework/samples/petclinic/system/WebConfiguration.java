@@ -54,6 +54,7 @@ public class WebConfiguration implements WebMvcConfigurer {
 	 */
 	@Override
 	public void addInterceptors(InterceptorRegistry registry) {
+        Objects.requireNonNull(registry, "registry cannot be null");
 		registry.addInterceptor(localeChangeInterceptor());
 	}
 

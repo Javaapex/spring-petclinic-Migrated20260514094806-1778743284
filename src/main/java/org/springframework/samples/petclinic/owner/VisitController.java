@@ -1,5 +1,5 @@
 /*
- * Copyright 2012-2025 the original author or authors.
+ * Copyright 2012
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -49,6 +49,7 @@ class VisitController {
 
 	@InitBinder
 	public void setAllowedFields(WebDataBinder dataBinder) {
+        Objects.requireNonNull(dataBinder, "dataBinder cannot be null");
 		dataBinder.setDisallowedFields("id", "*.id");
 	}
 
@@ -91,6 +92,10 @@ class VisitController {
 	@PostMapping("/owners/{ownerId}/pets/{petId}/visits/new")
 	public String processNewVisitForm(@ModelAttribute Owner owner, @PathVariable int petId, @Valid Visit visit,
 			BindingResult result, RedirectAttributes redirectAttributes) {
+        Objects.requireNonNull(redirectAttributes, "redirectAttributes cannot be null");
+        Objects.requireNonNull(result, "result cannot be null");
+        Objects.requireNonNull(visit, "visit cannot be null");
+        Objects.requireNonNull(owner, "owner cannot be null");
 		if (result.hasErrors()) {
 			return "pets/createOrUpdateVisitForm";
 		}

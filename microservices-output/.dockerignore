@@ -1,0 +1,34 @@
+# Git
+.git
+.gitignore
+
+# IDE
+.idea
+.vscode
+*.iml
+
+# Build artifacts
+target
+build
+out
+dist
+
+# Dependencies
+node_modules
+
+# Documentation
+README.md
+docs
+
+# Tests
+src/test
+
+# Gradle
+.gradle
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env*

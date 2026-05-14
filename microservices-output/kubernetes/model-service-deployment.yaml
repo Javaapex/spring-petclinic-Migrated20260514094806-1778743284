@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: model-service-deployment
+  namespace: microservices
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: model-service-service
+  template:
+    metadata:
+      labels:
+        app: model-service-service
+    spec:
+      containers:
+      - name: model-service-service
+        image: model-service-service:latest
+        ports:
+        - containerPort: 8300
+        env:
+        - name: SPRING_DATASOURCE_URL
+          value: jdbc:postgresql://postgres:5432/model-service_db
+        - name: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+          value: http://eureka-server:8761/eureka/
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: model-service-service
+  namespace: microservices
+spec:
+  selector:
+    app: model-service-service
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 8300
+  type: LoadBalancer

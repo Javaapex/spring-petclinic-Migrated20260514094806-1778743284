@@ -1,0 +1,290 @@
+version: '3.8'
+
+services:
+  eureka-server:
+    build:
+      context: ./eureka-server
+      dockerfile: Dockerfile
+    container_name: eureka-server
+    ports:
+      - "8761:8761"
+    environment:
+      JAVA_OPTS: -Xmx256m
+    networks:
+      - microservices-network
+    restart: on-failure
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8761/eureka/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  api-gateway:
+    build:
+      context: ./api-gateway
+      dockerfile: Dockerfile
+    container_name: api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      JAVA_OPTS: -Xmx512m
+    depends_on:
+      eureka-server:
+        condition: service_started
+    networks:
+      - microservices-network
+    restart: on-failure
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  postgres-owner-service:
+    image: postgres:15-alpine
+    container_name: postgres-owner-service
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: owner-service_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_owner-service_data:/var/lib/postgresql/data
+    networks:
+      - microservices-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+  postgres-vet-service:
+    image: postgres:15-alpine
+    container_name: postgres-vet-service
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: vet-service_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_vet-service_data:/var/lib/postgresql/data
+    networks:
+      - microservices-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+  postgres-model-service:
+    image: postgres:15-alpine
+    container_name: postgres-model-service
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: model-service_db
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres_model-service_data:/var/lib/postgresql/data
+    networks:
+      - microservices-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+  postgres-system-service:
+    image: postgres:15-alpine
+    container_name: postgres-system-service
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: system-service_db
+    ports:
+      - "5435:5432"
+    volumes:
+      - postgres_system-service_data:/var/lib/postgresql/data
+    networks:
+      - microservices-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+  postgres-org-service:
+    image: postgres:15-alpine
+    container_name: postgres-org-service
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: org-service_db
+    ports:
+      - "5436:5432"
+    volumes:
+      - postgres_org-service_data:/var/lib/postgresql/data
+    networks:
+      - microservices-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  owner-service-service:
+    build:
+      context: ./owner-service
+      dockerfile: Dockerfile
+    container_name: owner-service-service
+    ports:
+      - "8100:8100"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-owner-service:5432/owner-service_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      JAVA_OPTS: -Xmx512m -Xms256m
+    depends_on:
+      postgres-owner-service:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    networks:
+      - microservices-network
+    restart: on-failure
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8100/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+  vet-service-service:
+    build:
+      context: ./vet-service
+      dockerfile: Dockerfile
+    container_name: vet-service-service
+    ports:
+      - "8200:8200"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-vet-service:5432/vet-service_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      JAVA_OPTS: -Xmx512m -Xms256m
+    depends_on:
+      postgres-vet-service:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    networks:
+      - microservices-network
+    restart: on-failure
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8200/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+  model-service-service:
+    build:
+      context: ./model-service
+      dockerfile: Dockerfile
+    container_name: model-service-service
+    ports:
+      - "8300:8300"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-model-service:5432/model-service_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      JAVA_OPTS: -Xmx512m -Xms256m
+    depends_on:
+      postgres-model-service:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    networks:
+      - microservices-network
+    restart: on-failure
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8300/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+  system-service-service:
+    build:
+      context: ./system-service
+      dockerfile: Dockerfile
+    container_name: system-service-service
+    ports:
+      - "8400:8400"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-system-service:5432/system-service_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      JAVA_OPTS: -Xmx512m -Xms256m
+    depends_on:
+      postgres-system-service:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    networks:
+      - microservices-network
+    restart: on-failure
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8400/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+  org-service-service:
+    build:
+      context: ./org-service
+      dockerfile: Dockerfile
+    container_name: org-service-service
+    ports:
+      - "8500:8500"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-org-service:5432/org-service_db
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      JAVA_OPTS: -Xmx512m -Xms256m
+    depends_on:
+      postgres-org-service:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+    networks:
+      - microservices-network
+    restart: on-failure
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8500/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  postgres_owner-service_data:
+  postgres_vet-service_data:
+  postgres_model-service_data:
+  postgres_system-service_data:
+  postgres_org-service_data:
+
+networks:
+  microservices-network:
+    driver: bridge

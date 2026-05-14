@@ -1,5 +1,5 @@
 /*
- * Copyright 2012-2025 the original author or authors.
+ * Copyright 2012
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -59,6 +59,7 @@ public class Pet extends NamedEntity {
 	private final Set<Visit> visits = new LinkedHashSet<>();
 
 	public void setBirthDate(LocalDate birthDate) {
+        Objects.requireNonNull(birthDate, "birthDate cannot be null");
 		this.birthDate = birthDate;
 	}
 
@@ -71,6 +72,7 @@ public class Pet extends NamedEntity {
 	}
 
 	public void setType(PetType type) {
+        Objects.requireNonNull(type, "type cannot be null");
 		this.type = type;
 	}
 
@@ -79,6 +81,7 @@ public class Pet extends NamedEntity {
 	}
 
 	public void addVisit(Visit visit) {
+        Objects.requireNonNull(visit, "visit cannot be null");
 		getVisits().add(visit);
 	}
 

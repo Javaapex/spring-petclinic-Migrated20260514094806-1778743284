@@ -31,6 +31,7 @@ ext.webjarsFontawesomeVersion = "4.7.0"
 ext.webjarsBootstrapVersion = "5.3.8"
 
 dependencies {
+    testImplementation "org.mockito:mockito-junit-jupiter:5.11.0"
   implementation 'org.springframework.boot:spring-boot-starter-cache'
   implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
   implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
@@ -59,7 +60,7 @@ dependencies {
 }
 
 tasks.named('test') {
-  useJUnitPlatform()
+
 }
 
 tasks.named("cyclonedxDirectBom").configure {
@@ -91,3 +92,7 @@ checkFormatAotTest.enabled = false
 
 formatAot.enabled = false
 formatAotTest.enabled = false
+
+tasks.withType(org.gradle.api.tasks.testing.Test).configureEach {
+    useJUnitPlatform()
+}

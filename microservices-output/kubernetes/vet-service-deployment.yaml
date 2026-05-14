@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vet-service-deployment
+  namespace: microservices
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: vet-service-service
+  template:
+    metadata:
+      labels:
+        app: vet-service-service
+    spec:
+      containers:
+      - name: vet-service-service
+        image: vet-service-service:latest
+        ports:
+        - containerPort: 8200
+        env:
+        - name: SPRING_DATASOURCE_URL
+          value: jdbc:postgresql://postgres:5432/vet-service_db
+        - name: EUREKA_CLIENT_SERVICEURL_DEFAULTZONE
+          value: http://eureka-server:8761/eureka/
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vet-service-service
+  namespace: microservices
+spec:
+  selector:
+    app: vet-service-service
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 8200
+  type: LoadBalancer
